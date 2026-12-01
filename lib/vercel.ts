@@ -6,13 +6,21 @@ export type Day = { date: string; views: number };
 
 export function sites(): Site[] {
   return (process.env.VERCEL_PROJECTS ?? "")
-    .split(",").filter(Boolean)
-    .map((s) => { const [id, name] = s.split(":"); return { id: id.trim(), name: (name ?? id).trim() }; });
+    .split(",")
+    .filter(Boolean)
+    .map((s) => {
+      const [id, name] = s.split(":");
+      return { id: id.trim(), name: (name ?? id).trim() };
+    });
 }
 
-export async function visitsByDay(projectId: string, days = 30): Promise<Day[]> {
+export async function visitsByDay(
+  projectId: string,
+  days = 30,
+): Promise<Day[]> {
   const qs = new URLSearchParams({
-    projectId, by: "day",
+    projectId,
+    by: "day",
     since: iso(new Date(Date.now() - days * 864e5)),
     until: iso(new Date()),
   });
@@ -28,7 +36,7 @@ export async function visitsByDay(projectId: string, days = 30): Promise<Day[]> 
   // Normalizador tolerante: ajústalo al esquema real que veas en tu respuesta.
   const rows: any[] = j.data ?? j.results ?? [];
   return rows.map((x) => ({
-    date: String(x.key ?? x.date ?? x.day).slice(0, 10),
-    views: Number(x.total ?? x.count ?? x.pageViews ?? x.visits ?? 0),
+    date: String(x.timestamp ?? x.date ?? x.day).slice(0, 10),
+    views: Number(x.pageviews ?? x.count ?? x.pageViews ?? x.visits ?? 0),
   }));
 }
