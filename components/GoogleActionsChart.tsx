@@ -10,26 +10,26 @@ interface GoogleActionsChartProps {
 export function GoogleActionsChart({ locations }: GoogleActionsChartProps) {
   const chartData = locations.map((loc) => ({
     name: loc.name,
-    calls: loc.calls,
-    website: loc.website,
-    directions: loc.directions,
+    impresiones: loc.calls,
+    clics: loc.website,
+    direcciones: loc.directions,
   }));
 
   return (
     <Card>
-      <Title>Acciones en Google por ficha</Title>
+      <Title>Rendimiento en Google (CSV local)</Title>
       <BarChart
-        className="mt-4 h-72"
+        className=" h-80"
         index="name"
-        categories={["calls", "website", "directions"]}
+        categories={["impresiones", "clics"]}
         data={chartData}
-        colors={["blue", "emerald", "amber"]}
+        colors={["blue", "emerald"]}
         valueFormatter={fmtNumber}
         yAxisWidth={48}
       />
       <Text className="mt-2">
-        calls = llamadas · website = clics al sitio · directions = pedidos de
-        cómo llegar
+        impresiones = veces que apareció en búsquedas · clics = clics
+        registrados en el CSV
       </Text>
     </Card>
   );
