@@ -18,7 +18,7 @@ export function VercelVisitsChart({
     <Card>
       <Title>Vistas por día</Title>
       <AreaChart
-        className="mt-4 h-72"
+        className="h-80"
         data={data}
         index="date"
         categories={categories}
