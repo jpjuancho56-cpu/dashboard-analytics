@@ -56,3 +56,13 @@ export function buildDailySeries(
     String(a.date).localeCompare(String(b.date)),
   );
 }
+
+export const fmt = (n: number) => n.toLocaleString("es-UY");
+export const day = (d: string) =>
+  new Date(`${d}T00:00:00Z`).toLocaleDateString("es-UY", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+export const sum = <T>(a: T[], f: (x: T) => number) =>
+  a.reduce((t, x) => t + f(x), 0);

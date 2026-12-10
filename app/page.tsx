@@ -1,47 +1,60 @@
 import { Callout, Text, Title } from "@tremor/react";
 import { sites, visitsByDay } from "@/lib/vercel";
-import { locationStats } from "@/lib/google";
-import { buildDailySeries, type LocationStat } from "@/lib/format";
-import { KpiGrid } from "@/components/KpiGrid";
+import { gbpMode, locationStats } from "@/lib/google";
+import { readCsvReport } from "@/lib/gbp-csv";
 import { VercelVisitsChart } from "@/components/VercelVisitsChart";
-import { GoogleEvolutionChart } from "@/components/GoogleEvolutionChart";
+import { ProfileSection } from "@/components/ProfileSection";
+import { GoogleChart } from "@/components/GoogleChart";
 
 export const revalidate = 3600;
 
 export default async function Page() {
-  const siteList = sites();
+  const list = sites();
+  const csv = gbpMode() === "csv";
   const [vercel, google] = await Promise.allSettled([
-    Promise.all(siteList.map((s) => visitsByDay(s.id))),
-    locationStats(),
+    Promise.all(list.map((s) => visitsByDay(s.id))),
+    csv ? readCsvReport() : locationStats(),
   ]);
 
-  const series =
-    vercel.status === "fulfilled"
-      ? buildDailySeries(siteList, vercel.value)
+  // --- Vercel: una columna por sitio, una fila por día ---
+  let series: Record<string, string | number>[] = [];
+  let totalViews = 0;
+  if (vercel.status === "fulfilled") {
+    const byDate = new Map<string, Record<string, string | number>>();
+    vercel.value.forEach((days, i) =>
+      days.forEach((d) => {
+        const row = byDate.get(d.date) ?? { date: d.date };
+        row[list[i].name] = d.views;
+        totalViews += d.views;
+        byDate.set(d.date, row);
+      }),
+    );
+    series = [...byDate.values()].sort((a, b) =>
+      String(a.date).localeCompare(String(b.date)),
+    );
+  }
+
+  const report =
+    csv && google.status === "fulfilled"
+      ? (google.value as Awaited<ReturnType<typeof readCsvReport>>)
+      : null;
+  const apiLocs =
+    !csv && google.status === "fulfilled"
+      ? (google.value as Awaited<ReturnType<typeof locationStats>>)
       : [];
 
-  const totalViews =
-    vercel.status === "fulfilled"
-      ? vercel.value.flat().reduce((acc, day) => acc + day.views, 0)
-      : 0;
+  const dataGoogle = apiLocs.map((l) => ({
+    name: l.name,
+    calls: l.calls,
+    website: l.website,
+    directions: l.directions,
+  }));
 
-  const locs: LocationStat[] =
-    google.status === "fulfilled" ? google.value : [];
-  const interactions = locs.reduce(
-    (acc, loc) => acc + loc.calls + loc.website + loc.directions,
-    0,
-  );
-  const rated = locs.filter((loc) => typeof loc.rating === "number");
-  const avgRating = rated.length
-    ? rated.reduce((acc, loc) => acc + (loc.rating ?? 0), 0) / rated.length
-    : null;
-
-  const gbpSeries = locs[0]?.series ?? [];
   return (
     <main className="mx-auto max-w-6xl space-y-6 p-6">
       <header>
-        <Title className="text-2xl">Resumen de los últimos 30 días</Title>
-        <Text>Sitios en Vercel y fichas de Google Business Profile</Text>
+        <Title className="text-2xl">Panel de analíticas</Title>
+        <Text>Sitios en Vercel y Perfil de Negocio de Google</Text>
       </header>
 
       {vercel.status === "rejected" && (
@@ -49,25 +62,24 @@ export default async function Page() {
           {String(vercel.reason)}
         </Callout>
       )}
-
       {google.status === "rejected" && (
         <Callout title="No se pudo leer Google Business Profile" color="rose">
           {String(google.reason)}
         </Callout>
       )}
 
-      <KpiGrid
-        totalViews={totalViews}
-        interactions={interactions}
-        avgRating={avgRating}
-      />
+      <section className="space-y-4">
+        <Title>Sitios web (Vercel, últimos 30 días)</Title>
+        <VercelVisitsChart
+          categories={list.map((s) => s.name)}
+          series={series}
+          totalViews={totalViews}
+        />
+      </section>
 
-      <VercelVisitsChart
-        data={series}
-        categories={siteList.map((s) => s.name)}
-      />
+      {report && <ProfileSection report={report} />}
 
-      <GoogleEvolutionChart data={gbpSeries} locationName={locs[0]?.name} />
+      {!csv && apiLocs.length > 0 && <GoogleChart data={dataGoogle} />}
     </main>
   );
 }
