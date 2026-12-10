@@ -82,16 +82,14 @@ export function ProfileSection({
       <Grid numItemsLg={2} className="gap-4">
         <Card>
           <Title>Dónde vieron tu Perfil</Title>
-          <div className="mt-4 h-80">
-            <DonutChart
-              className="mt-4 h-80"
-              data={surfaces}
-              category="value"
-              index="name"
-              valueFormatter={(d) => fmt(d)}
-              colors={["blue", "violet", "emerald", "amber"]}
-            />
-          </div>
+          <DonutChart
+            className="mt-4 h-80"
+            data={surfaces}
+            category="value"
+            index="name"
+            valueFormatter={(d) => fmt(d)}
+            colors={["blue", "violet", "emerald", "amber"]}
+          />
         </Card>
         <Card>
           <Title>Países (búsquedas)</Title>
@@ -111,31 +109,27 @@ export function ProfileSection({
         <Card>
           <Text>Veces que tu negocio apareció en Google · {range}</Text>
           <Metric>{fmt(totImpr)}</Metric>
-          <div className="mt-4 h-64">
-            <AreaChart
-              data={chart}
-              index="fecha"
-              categories={["Vistas"]}
-              colors={["blue"]}
-              valueFormatter={(d) => fmt(d)}
-              yAxisWidth={40}
-            />
-          </div>
+          <AreaChart
+            data={chart}
+            index="fecha"
+            categories={["Vistas"]}
+            colors={["blue"]}
+            valueFormatter={(d) => fmt(d)}
+            yAxisWidth={40}
+          />
         </Card>
         <Card>
           <Text>Clics · {range}</Text>
           <Metric>{fmt(totClicks)}</Metric>
-          <div className="mt-4 h-64">
-            <AreaChart
-              data={chart}
-              index="fecha"
-              categories={["Clics"]}
-              colors={["emerald"]}
-              valueFormatter={(d) => fmt(d)}
-              yAxisWidth={40}
-              allowDecimals={false}
-            />
-          </div>
+          <AreaChart
+            data={chart}
+            index="fecha"
+            categories={["Clics"]}
+            colors={["emerald"]}
+            valueFormatter={(d) => fmt(d)}
+            yAxisWidth={40}
+            allowDecimals={false}
+          />
         </Card>
       </Grid>
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { AreaChart, Card, Metric, Title, Text } from "@tremor/react";
-import { fmtNumber } from "@/lib/format";
 
 interface VercelVisitsChartProps {
   series: Record<string, string | number>[];
@@ -22,16 +21,14 @@ export function VercelVisitsChart({
     <Card>
       <Text>Vistas de la página web</Text>
       <Metric>{fmt(totalViews)}</Metric>
-      <div className="mt-4 h-64">
-        <AreaChart
-          data={series}
-          index="date"
-          categories={categories}
-          colors={["blue", "emerald", "amber", "violet", "rose"]}
-          valueFormatter={fmt}
-          yAxisWidth={48}
-        />
-      </div>
+      <AreaChart
+        data={series}
+        index="date"
+        categories={categories}
+        colors={["blue", "emerald", "amber", "violet", "rose"]}
+        valueFormatter={fmt}
+        yAxisWidth={48}
+      />
     </Card>
   );
 }
