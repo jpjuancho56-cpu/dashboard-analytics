@@ -16,6 +16,22 @@ export interface LocationStat {
   rating?: number | null;
 }
 
+export type GooglePoint = {
+  label: string;
+  impresiones: number;
+  clics: number;
+};
+
+export interface LocationStat {
+  name: string;
+  calls: number;
+  website: number;
+  directions: number;
+  rating?: number | null;
+  reviews?: number;
+  series?: GooglePoint[];
+}
+
 export const fmtNumber = (value: number): string =>
   value.toLocaleString("es-UY");
 

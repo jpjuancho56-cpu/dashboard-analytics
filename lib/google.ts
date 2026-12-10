@@ -1,15 +1,10 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import type { GooglePoint, LocationStat } from "./format";
+export type { GooglePoint, LocationStat };
+export type LocStats = LocationStat;
 
 export type Loc = { id: string; name: string };
-export type LocStats = {
-  name: string;
-  calls: number;
-  website: number;
-  directions: number;
-  rating?: number;
-  reviews?: number;
-};
 
 const METRICS = [
   "CALL_CLICKS",
@@ -122,7 +117,6 @@ interface CsvAccumulator {
   reviews?: number;
   detectedName?: string;
 }
-
 function accumulateExplicitActions(
   rows: Record<string, string>[],
   acc: CsvAccumulator,
@@ -155,7 +149,8 @@ function accumulateExplicitActions(
         row["website_clicks"],
     );
     acc.directions += parseNum(
-      row["directions"] ??
+      row["direcciones"] ??
+        row["directions"] ??
         row["cómo llegar"] ??
         row["como llegar"] ??
         row["solicitudes de cómo llegar"] ??
@@ -229,26 +224,49 @@ function accumulateExplicitActions(
 function applyTemporaryClicksAndImpressions(
   filesData: { file: string; rows: Record<string, string>[] }[],
   acc: CsvAccumulator,
-) {
-  // Si ya hay métricas explícitas de llamadas/sitio/direcciones, no las sobrescribimos
-  if (acc.calls > 0 || acc.website > 0 || acc.directions > 0) return;
-
+): GooglePoint[] {
   const targetFile =
     filesData.find(
       (f) =>
         f.file.toLowerCase().includes("gráfico") ||
         f.file.toLowerCase().includes("grafico"),
-    ) ?? filesData[0];
+    ) ??
+    filesData.find((f) =>
+      f.rows.some(
+        (r) =>
+          "clics" in r ||
+          "clicks" in r ||
+          "impresiones" in r ||
+          "impressions" in r,
+      ),
+    ) ??
+    filesData[0];
+  if (!targetFile) return [];
 
-  if (!targetFile) return;
+  const points: GooglePoint[] = [];
 
   for (const row of targetFile.rows) {
-    // Mapeo temporal:
-    // website -> clics
-    // calls -> impresiones (veces que apareció en búsquedas)
-    acc.website += parseNum(row["clics"] ?? row["clicks"]);
-    acc.calls += parseNum(row["impresiones"] ?? row["impressions"]);
+    const firstKey = Object.keys(row)[0];
+    const label =
+      row["hora (utc-03:00)"] ||
+      row["fecha"] ||
+      row["date"] ||
+      row["hora"] ||
+      (firstKey ? row[firstKey] : "") ||
+      `Punto ${points.length + 1}`;
+
+    const impresiones = parseNum(row["impresiones"] ?? row["impressions"]);
+    const clics = parseNum(row["clics"] ?? row["clicks"]);
+
+    points.push({ label, impresiones, clics });
+
+    if (acc.calls === 0 && acc.website === 0 && acc.directions === 0) {
+      acc.website += clics;
+      acc.calls += impresiones;
+    }
   }
+
+  return points;
 }
 
 async function readCsvLocations(): Promise<LocStats[]> {

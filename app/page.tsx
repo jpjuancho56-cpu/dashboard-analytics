@@ -4,7 +4,7 @@ import { locationStats } from "@/lib/google";
 import { buildDailySeries, type LocationStat } from "@/lib/format";
 import { KpiGrid } from "@/components/KpiGrid";
 import { VercelVisitsChart } from "@/components/VercelVisitsChart";
-import { GoogleActionsChart } from "@/components/GoogleActionsChart";
+import { GoogleEvolutionChart } from "@/components/GoogleEvolutionChart";
 
 export const revalidate = 3600;
 
@@ -36,6 +36,7 @@ export default async function Page() {
     ? rated.reduce((acc, loc) => acc + (loc.rating ?? 0), 0) / rated.length
     : null;
 
+  const gbpSeries = locs[0]?.series ?? [];
   return (
     <main className="mx-auto max-w-6xl space-y-6 p-6">
       <header>
@@ -66,7 +67,7 @@ export default async function Page() {
         categories={siteList.map((s) => s.name)}
       />
 
-      <GoogleActionsChart locations={locs} />
+      <GoogleEvolutionChart data={gbpSeries} locationName={locs[0]?.name} />
     </main>
   );
 }
