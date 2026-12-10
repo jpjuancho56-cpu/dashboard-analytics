@@ -69,7 +69,7 @@ export default async function Page() {
       )}
 
       <section className="space-y-4">
-        <Title>Sitios web (Vercel, últimos 30 días)</Title>
+        <Title>Sitios web (últimos 30 días)</Title>
         <VercelVisitsChart
           categories={list.map((s) => s.name)}
           series={series}

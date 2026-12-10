@@ -20,17 +20,18 @@ export function VercelVisitsChart({
 
   return (
     <Card>
-      <Text>Vistas de página</Text>
+      <Text>Vistas de la página web</Text>
       <Metric>{fmt(totalViews)}</Metric>
-      <AreaChart
-        className="mt-4 h-64"
-        data={series}
-        index="date"
-        categories={categories}
-        colors={["blue", "emerald", "amber", "violet", "rose"]}
-        valueFormatter={fmt}
-        yAxisWidth={48}
-      />
+      <div className="mt-4 h-64">
+        <AreaChart
+          data={series}
+          index="date"
+          categories={categories}
+          colors={["blue", "emerald", "amber", "violet", "rose"]}
+          valueFormatter={fmt}
+          yAxisWidth={48}
+        />
+      </div>
     </Card>
   );
 }

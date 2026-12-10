@@ -57,7 +57,7 @@ export function ProfileSection({
 
   const chart = daily.map((d) => ({
     fecha: day(d.date),
-    Impresiones: d.impressions,
+    Vistas: d.impressions,
     Clics: d.clicks,
   }));
   const totClicks = sum(daily, (d) => d.clicks);
@@ -66,7 +66,6 @@ export function ProfileSection({
     ? `${day(daily[0].date)} al ${day(daily[daily.length - 1].date)}`
     : "";
 
-  console.log(cards);
   return (
     <section className="space-y-4">
       <Title>Perfil de Negocio de Google{b[0] ? ` · ${b[0].name}` : ""}</Title>
@@ -83,14 +82,16 @@ export function ProfileSection({
       <Grid numItemsLg={2} className="gap-4">
         <Card>
           <Title>Dónde vieron tu Perfil</Title>
-          <DonutChart
-            className="mt-4 h-52"
-            data={surfaces}
-            category="value"
-            index="name"
-            valueFormatter={(d) => fmt(d)}
-            colors={["blue", "violet", "emerald", "amber"]}
-          />
+          <div className="mt-4 h-80">
+            <DonutChart
+              className="mt-4 h-80"
+              data={surfaces}
+              category="value"
+              index="name"
+              valueFormatter={(d) => fmt(d)}
+              colors={["blue", "violet", "emerald", "amber"]}
+            />
+          </div>
         </Card>
         <Card>
           <Title>Países (búsquedas)</Title>
@@ -102,37 +103,39 @@ export function ProfileSection({
               value: c.impressions,
             }))}
           />
-          <Text className="mt-2">Ordenado por impresiones</Text>
+          <Text className="mt-2">Ordenado por vistas</Text>
         </Card>
       </Grid>
 
       <Grid numItemsLg={2} className="gap-4">
         <Card>
-          <Text>Impresiones en Google · {range}</Text>
+          <Text>Veces que tu negocio apareció en Google · {range}</Text>
           <Metric>{fmt(totImpr)}</Metric>
-          <AreaChart
-            className="mt-4 h-56"
-            data={chart}
-            index="fecha"
-            categories={["Impresiones"]}
-            colors={["blue"]}
-            valueFormatter={(d) => fmt(d)}
-            yAxisWidth={40}
-          />
+          <div className="mt-4 h-64">
+            <AreaChart
+              data={chart}
+              index="fecha"
+              categories={["Vistas"]}
+              colors={["blue"]}
+              valueFormatter={(d) => fmt(d)}
+              yAxisWidth={40}
+            />
+          </div>
         </Card>
         <Card>
           <Text>Clics · {range}</Text>
           <Metric>{fmt(totClicks)}</Metric>
-          <AreaChart
-            className="mt-4 h-56"
-            data={chart}
-            index="fecha"
-            categories={["Clics"]}
-            colors={["emerald"]}
-            valueFormatter={(d) => fmt(d)}
-            yAxisWidth={40}
-            allowDecimals={false}
-          />
+          <div className="mt-4 h-64">
+            <AreaChart
+              data={chart}
+              index="fecha"
+              categories={["Clics"]}
+              colors={["emerald"]}
+              valueFormatter={(d) => fmt(d)}
+              yAxisWidth={40}
+              allowDecimals={false}
+            />
+          </div>
         </Card>
       </Grid>
 
@@ -142,9 +145,7 @@ export function ProfileSection({
           <TableHead>
             <TableRow>
               <TableHeaderCell>Consulta</TableHeaderCell>
-              <TableHeaderCell className="text-right">
-                Impresiones
-              </TableHeaderCell>
+              <TableHeaderCell className="text-right">Vistas</TableHeaderCell>
               <TableHeaderCell className="text-right">Clics</TableHeaderCell>
               <TableHeaderCell className="text-right">Posición</TableHeaderCell>
             </TableRow>
