@@ -36,7 +36,6 @@ export default async function Page() {
       String(a.date).localeCompare(String(b.date)),
     );
   }
-  console.log(series);
   const report =
     csv && google.status === "fulfilled"
       ? (google.value as Awaited<ReturnType<typeof readCsvReport>>)
