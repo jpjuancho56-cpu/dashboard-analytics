@@ -28,7 +28,7 @@ export async function visitsByDay(projectId: string): Promise<Day[]> {
   if (process.env.VERCEL_TEAM_ID) qs.set("teamId", process.env.VERCEL_TEAM_ID);
 
   const r = await fetch(`${API}?${qs}`, {
-    headers: { Authorization: `Bearer ${process.env.VERCEL_TOKEN}` },
+    headers: { Authorization: `Bearer ${process.env.VERCEL}` },
     next: { revalidate: 3600 },
   });
   if (!r.ok) throw new Error(`Vercel ${r.status}: ${await r.text()}`);
