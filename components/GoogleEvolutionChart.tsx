@@ -1,8 +1,7 @@
 "use client";
 
 import { AreaChart, Card, Text, Title } from "@tremor/react";
-import { fmtNumber } from "@/lib/format";
-import type { GooglePoint } from "@/lib/google";
+import { fmtNumber, GooglePoint } from "@/lib/format";
 
 interface GoogleEvolutionChartProps {
   data: GooglePoint[];
