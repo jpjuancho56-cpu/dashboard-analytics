@@ -6,34 +6,37 @@ import { VercelVisitsChart } from "@/components/VercelVisitsChart";
 import { ProfileSection } from "@/components/ProfileSection";
 import { GoogleChart } from "@/components/GoogleChart";
 
+const REFUGIO_PROJECT_ID = "prj_gswj1iewKHzABRv5EuBOCCHZVVDO";
+const SERIES_KEY = "Vistas";
 export const revalidate = 3600;
 
 export default async function Page() {
   const list = sites();
+  const refugioSite = list.find((s) => s.id === REFUGIO_PROJECT_ID);
+
   const csv = gbpMode() === "csv";
   const [vercel, google] = await Promise.allSettled([
-    Promise.all(list.map((s) => visitsByDay(s.id))),
+    refugioSite ? visitsByDay(refugioSite.id) : Promise.resolve([]),
     csv ? readCsvReport() : locationStats(),
   ]);
 
-  // --- Vercel: una columna por sitio, una fila por día ---
   let series: Record<string, string | number>[] = [];
   let totalViews = 0;
+
   if (vercel.status === "fulfilled") {
     const byDate = new Map<string, Record<string, string | number>>();
-    vercel.value.forEach((days, i) =>
-      days.forEach((d) => {
-        const row = byDate.get(d.date) ?? { date: d.date };
-        row[list[i].name] = d.views;
-        totalViews += d.views;
-        byDate.set(d.date, row);
-      }),
-    );
+
+    vercel.value.forEach((d) => {
+      const row = byDate.get(d.date) ?? { date: d.date, [SERIES_KEY]: 0 };
+      row[SERIES_KEY] = Number(row[SERIES_KEY] ?? 0) + d.views;
+      totalViews += d.views;
+      byDate.set(d.date, row);
+    });
     series = [...byDate.values()].sort((a, b) =>
       String(a.date).localeCompare(String(b.date)),
     );
   }
-
+  console.log(series);
   const report =
     csv && google.status === "fulfilled"
       ? (google.value as Awaited<ReturnType<typeof readCsvReport>>)
@@ -71,7 +74,7 @@ export default async function Page() {
       <section className="space-y-4">
         <Title>Sitios web (Mes de Diciembre)</Title>
         <VercelVisitsChart
-          categories={list.map((s) => s.name)}
+          categories={[SERIES_KEY]}
           series={series}
           totalViews={totalViews}
         />
