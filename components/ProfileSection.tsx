@@ -132,16 +132,22 @@ export function ProfileSection({
           />
         </Card>
       </Grid>
-
-      <Card>
-        <Title>Qué buscan quienes te encuentran</Title>
-        <Table className="mt-4">
+      <Card className="w-full p-4 sm:p-6">
+        <Title className="text-base sm:text-lg">
+          Qué buscan quienes te encuentran
+        </Title>
+        <Table className="mt-4 w-full">
           <TableHead>
             <TableRow>
-              <TableHeaderCell>Consulta</TableHeaderCell>
-              <TableHeaderCell className="text-right">Vistas</TableHeaderCell>
-              <TableHeaderCell className="text-right">Clics</TableHeaderCell>
-              <TableHeaderCell className="text-right">Posición</TableHeaderCell>
+              <TableHeaderCell className="w-full px-2 py-2 text-xs sm:px-4 sm:py-3 sm:text-sm">
+                Consulta
+              </TableHeaderCell>
+              <TableHeaderCell className="px-2 py-2 text-right text-xs sm:px-4 sm:py-3 sm:text-sm">
+                Vistas
+              </TableHeaderCell>
+              <TableHeaderCell className="px-2 py-2 text-right text-xs sm:px-4 sm:py-3 sm:text-sm">
+                Clics
+              </TableHeaderCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -150,13 +156,14 @@ export function ProfileSection({
               .slice(0, 10)
               .map((q) => (
                 <TableRow key={q.query}>
-                  <TableCell>{q.query}</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="max-w-[190px] truncate px-2 py-2 text-xs sm:max-w-none sm:whitespace-normal sm:px-4 sm:py-3 sm:text-sm">
+                    <span title={q.query}>{q.query}</span>
+                  </TableCell>
+                  <TableCell className="px-2 py-2 text-right text-xs tabular-nums sm:px-4 sm:py-3 sm:text-sm">
                     {fmt(q.impressions)}
                   </TableCell>
-                  <TableCell className="text-right">{fmt(q.clicks)}</TableCell>
-                  <TableCell className="text-right">
-                    {q.position.toFixed(1)}
+                  <TableCell className="px-2 py-2 text-right text-xs tabular-nums sm:px-4 sm:py-3 sm:text-sm">
+                    {fmt(q.clicks)}
                   </TableCell>
                 </TableRow>
               ))}
