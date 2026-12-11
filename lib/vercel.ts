@@ -1,5 +1,4 @@
 const API = "https://api.vercel.com/v1/query/web-analytics/visits/aggregate";
-const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 export type Site = { id: string; name: string };
 export type Day = { date: string; views: number };
@@ -13,16 +12,18 @@ export function sites(): Site[] {
       return { id: id.trim(), name: (name ?? id).trim() };
     });
 }
+export async function visitsByDay(projectId: string): Promise<Day[]> {
+  const now = new Date();
+  const todayISO = now.toISOString().slice(0, 10);
+  const since = new Date(now.getFullYear(), now.getMonth(), 1)
+    .toISOString()
+    .slice(0, 10);
 
-export async function visitsByDay(
-  projectId: string,
-  days = 30,
-): Promise<Day[]> {
   const qs = new URLSearchParams({
     projectId,
     by: "day",
-    since: iso(new Date(Date.now() - days * 864e5)),
-    until: iso(new Date()),
+    since,
+    until: todayISO,
   });
   if (process.env.VERCEL_TEAM_ID) qs.set("teamId", process.env.VERCEL_TEAM_ID);
 
@@ -33,10 +34,20 @@ export async function visitsByDay(
   if (!r.ok) throw new Error(`Vercel ${r.status}: ${await r.text()}`);
 
   const j = await r.json();
-  // Normalizador tolerante: ajústalo al esquema real que veas en tu respuesta.
   const rows: any[] = j.data ?? j.results ?? [];
-  return rows.map((x) => ({
-    date: String(x.timestamp ?? x.date ?? x.day).slice(0, 10),
-    views: Number(x.pageviews ?? x.count ?? x.pageViews ?? x.visits ?? 0),
+
+  const mapped = rows.map((x) => {
+    const raw = String(x.timestamp ?? x.date ?? x.day);
+    return {
+      iso: raw.slice(0, 10),
+      views: Number(x.pageviews ?? x.count ?? x.pageViews ?? x.visits ?? 0),
+    };
+  });
+
+  const filtered = mapped.filter((d) => d.iso <= todayISO);
+
+  return filtered.map((d) => ({
+    date: d.iso.slice(8, 10),
+    views: d.views,
   }));
 }

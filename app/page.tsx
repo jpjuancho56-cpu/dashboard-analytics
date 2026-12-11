@@ -51,7 +51,7 @@ export default async function Page() {
   }));
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 p-6">
+    <main className="mx-auto max-w-6xl space-y-6 p-6 max-sm:p-3">
       <header>
         <Title className="text-2xl">Panel de analíticas</Title>
         <Text>Sitios en Vercel y Perfil de Negocio de Google</Text>
@@ -69,7 +69,7 @@ export default async function Page() {
       )}
 
       <section className="space-y-4">
-        <Title>Sitios web (últimos 30 días)</Title>
+        <Title>Sitios web (Mes de Diciembre)</Title>
         <VercelVisitsChart
           categories={list.map((s) => s.name)}
           series={series}
