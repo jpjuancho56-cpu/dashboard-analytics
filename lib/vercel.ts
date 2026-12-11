@@ -4,7 +4,7 @@ export type Site = { id: string; name: string };
 export type Day = { date: string; views: number };
 
 export function sites(): Site[] {
-  return (process.env.VERCEL_PROJECTS ?? "")
+  return (process.env.PROJECTS ?? "")
     .split(",")
     .filter(Boolean)
     .map((s) => {
